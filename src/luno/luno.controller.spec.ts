@@ -1,3 +1,4 @@
+import { AuthGuard } from '@nestjs/passport';
 import { LunoController } from './luno.controller';
 import { LunoHealthService } from './luno-health.service';
 import { LunoApiService } from './luno-api.service';
@@ -8,6 +9,7 @@ import { LunoBtcDecisionService } from './luno-btc-decision.service';
 import { LunoBtcHarvestService } from './luno-btc-harvest.service';
 import { LunoBtcMarketService } from './luno-btc-market.service';
 import { LunoBtcExternalRiskService } from './luno-btc-external-risk.service';
+import { LunoOwnerGuard } from './luno-owner.guard';
 
 function guardsOn(
   methodName:
@@ -52,35 +54,44 @@ function guardsOn(
 }
 
 describe('LunoController', () => {
-  it('guards health, sync, accounting, and budget endpoints with JWT', async () => {
-    expect(guardsOn('healthCheck')).toHaveLength(1);
-    expect(guardsOn('syncNow')).toHaveLength(1);
-    expect(guardsOn('btcPortfolio')).toHaveLength(1);
-    expect(guardsOn('btcAccountingDetails')).toHaveLength(1);
-    expect(guardsOn('rebuildAccounting')).toHaveLength(1);
-    expect(guardsOn('getCurrentBudget')).toHaveLength(1);
-    expect(guardsOn('createCurrentBudget')).toHaveLength(1);
-    expect(guardsOn('updateCurrentBudget')).toHaveLength(1);
-    expect(guardsOn('getBudgetHistory')).toHaveLength(1);
-    expect(guardsOn('getMoneyBuckets')).toHaveLength(1);
-    expect(guardsOn('allocateMoneyBucket')).toHaveLength(1);
-    expect(guardsOn('getStrategyContext')).toHaveLength(1);
-    expect(guardsOn('getCurrentDecision')).toHaveLength(1);
-    expect(guardsOn('getDecisionHistory')).toHaveLength(1);
-    expect(guardsOn('recalculateDecision')).toHaveLength(1);
-    expect(guardsOn('getCurrentHarvest')).toHaveLength(1);
-    expect(guardsOn('getHarvestHistory')).toHaveLength(1);
-    expect(guardsOn('getHarvestSettings')).toHaveLength(1);
-    expect(guardsOn('patchHarvestSettings')).toHaveLength(1);
-    expect(guardsOn('recalculateHarvest')).toHaveLength(1);
-    expect(guardsOn('getMarketContext')).toHaveLength(1);
-    expect(guardsOn('getFinalDecision')).toHaveLength(1);
-    expect(guardsOn('getExternalRisk')).toHaveLength(1);
-    expect(guardsOn('getExternalRiskEvents')).toHaveLength(1);
-    expect(guardsOn('syncExternalRisk')).toHaveLength(1);
-    expect(guardsOn('recalculateExternalRisk')).toHaveLength(1);
-    expect(guardsOn('recalculateMarketContext')).toHaveLength(1);
-    expect(guardsOn('syncMarketData')).toHaveLength(1);
+  it('guards private Luno endpoints with JWT and the account owner', async () => {
+    const privateMethods = [
+      'healthCheck',
+      'syncNow',
+      'btcPortfolio',
+      'btcAccountingDetails',
+      'rebuildAccounting',
+      'getCurrentBudget',
+      'createCurrentBudget',
+      'updateCurrentBudget',
+      'getBudgetHistory',
+      'getMoneyBuckets',
+      'allocateMoneyBucket',
+      'getStrategyContext',
+      'getCurrentDecision',
+      'getDecisionHistory',
+      'recalculateDecision',
+      'getCurrentHarvest',
+      'getHarvestHistory',
+      'getHarvestSettings',
+      'patchHarvestSettings',
+      'recalculateHarvest',
+      'getMarketContext',
+      'getFinalDecision',
+      'getExternalRisk',
+      'getExternalRiskEvents',
+      'syncExternalRisk',
+      'recalculateExternalRisk',
+      'recalculateMarketContext',
+      'syncMarketData',
+    ] as const;
+    expect(privateMethods).toHaveLength(28);
+    for (const method of privateMethods) {
+      const guards = guardsOn(method);
+      expect(guards).toHaveLength(2);
+      expect(guards).toContain(LunoOwnerGuard);
+      expect(guards[0]).toBe(AuthGuard('jwt'));
+    }
     expect(guardsOn('ticker')).toHaveLength(0);
 
     const api = {
