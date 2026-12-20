@@ -40,6 +40,7 @@ describe('Luno read-only surface', () => {
       'luno.controller.ts',
       'luno-btc-harvest.service.ts',
       'luno-other-assets.ts',
+      'luno-owner.guard.ts',
     ]
       .map((file) => readFileSync(join(__dirname, file), 'utf8'))
       .join('\n');

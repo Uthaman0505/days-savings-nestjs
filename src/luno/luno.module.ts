@@ -34,6 +34,7 @@ import { LunoBtcDecisionService } from './luno-btc-decision.service';
 import { LunoBtcHarvestService } from './luno-btc-harvest.service';
 import { LunoBtcMarketService } from './luno-btc-market.service';
 import { LunoBtcExternalRiskService } from './luno-btc-external-risk.service';
+import { LunoOwnerGuard } from './luno-owner.guard';
 import { LunoNewsConfigService } from './luno-news-config.service';
 import { DisabledNewsProvider } from './news/disabled-news.provider';
 import { FinnhubNewsProvider } from './news/finnhub-news.provider';
@@ -111,6 +112,7 @@ export const LUNO_ENTITIES = [
       inject: [LunoNewsConfigService],
     },
     LunoBtcExternalRiskService,
+    LunoOwnerGuard,
   ],
   exports: [
     LunoApiService,

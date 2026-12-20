@@ -55,6 +55,24 @@ describe('LunoConfigService', () => {
     expect(service.minHarvestMyr).toBe('5');
     expect(service.estimatedSellFeeMyr).toBe('0');
   });
+
+  it('treats a missing or blank owner id as unset', () => {
+    expect(config({ LUNO_ENABLED: 'false' }).portfolioOwnerUserId).toBeNull();
+    expect(
+      config({
+        LUNO_ENABLED: 'false',
+        LUNO_ACCOUNT_OWNER_USER_ID: '   ',
+      }).portfolioOwnerUserId,
+    ).toBeNull();
+  });
+
+  it('reads the configured owner id without exposing it through other getters', () => {
+    const service = config({
+      LUNO_ENABLED: 'false',
+      LUNO_ACCOUNT_OWNER_USER_ID: ' owner-1 ',
+    });
+    expect(service.portfolioOwnerUserId).toBe('owner-1');
+  });
 });
 
 describe('isAllowedLunoGetPath', () => {

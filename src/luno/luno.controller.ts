@@ -30,6 +30,7 @@ import { LunoBtcDecisionService } from './luno-btc-decision.service';
 import { LunoBtcHarvestService } from './luno-btc-harvest.service';
 import { LunoBtcMarketService } from './luno-btc-market.service';
 import { LunoBtcExternalRiskService } from './luno-btc-external-risk.service';
+import { LunoOwnerGuard } from './luno-owner.guard';
 import { PatchLunoBtcHarvestSettingsDto } from './dto/luno-btc-harvest.dto';
 
 type AuthedRequest = Request & { user?: JwtUser };
@@ -70,13 +71,13 @@ export class LunoController {
   }
 
   @Get('health')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   healthCheck(): Promise<LunoHealthResponseDto> {
     return this.health.getHealth();
   }
 
   @Post('sync')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   async syncNow(@Req() req: AuthedRequest): Promise<LunoSyncResponseDto> {
     const userId = requireUserId(req);
     const started = Date.now();
@@ -170,33 +171,33 @@ export class LunoController {
   }
 
   @Get('btc/portfolio')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   async btcPortfolio() {
     const view = await this.accounting.getPortfolio();
     return this.accounting.toUserPortfolio(view);
   }
 
   @Get('btc/accounting-details')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   btcAccountingDetails() {
     return this.accounting.getAccountingDetails();
   }
 
   @Post('btc/rebuild-accounting')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   async rebuildAccounting() {
     const details = await this.accounting.rebuildBtcAccounting();
     return this.accounting.toUserPortfolio(details.portfolio);
   }
 
   @Get('btc/budget/current')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getCurrentBudget(@Req() req: AuthedRequest) {
     return this.budget.getCurrentBudget(requireUserId(req));
   }
 
   @Post('btc/budget/current')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   createCurrentBudget(
     @Req() req: AuthedRequest,
     @Body() body: UpsertLunoBtcBudgetDto,
@@ -205,7 +206,7 @@ export class LunoController {
   }
 
   @Patch('btc/budget/current')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   updateCurrentBudget(
     @Req() req: AuthedRequest,
     @Body() body: UpsertLunoBtcBudgetDto,
@@ -214,19 +215,19 @@ export class LunoController {
   }
 
   @Get('btc/budget/history')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getBudgetHistory(@Req() req: AuthedRequest) {
     return this.budget.getBudgetHistory(requireUserId(req));
   }
 
   @Get('btc/money-buckets')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getMoneyBuckets(@Req() req: AuthedRequest) {
     return this.budget.getMoneyBuckets(requireUserId(req));
   }
 
   @Post('btc/money-buckets/allocate')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   allocateMoneyBucket(
     @Req() req: AuthedRequest,
     @Body() body: AllocateLunoBtcMoneyBucketDto,
@@ -235,49 +236,49 @@ export class LunoController {
   }
 
   @Get('btc/strategy-context')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getStrategyContext(@Req() req: AuthedRequest) {
     return this.budget.getStrategyContext(requireUserId(req));
   }
 
   @Get('btc/decision/current')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getCurrentDecision(@Req() req: AuthedRequest) {
     return this.decision.getCurrentDecision(requireUserId(req));
   }
 
   @Get('btc/decision/history')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getDecisionHistory(@Req() req: AuthedRequest) {
     return this.decision.getDecisionHistory(requireUserId(req));
   }
 
   @Post('btc/decision/recalculate')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   recalculateDecision(@Req() req: AuthedRequest) {
     return this.decision.recalculateCurrentBtcDecision(requireUserId(req));
   }
 
   @Get('btc/harvest/current')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getCurrentHarvest(@Req() req: AuthedRequest) {
     return this.harvest.getCurrentHarvest(requireUserId(req));
   }
 
   @Get('btc/harvest/history')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getHarvestHistory(@Req() req: AuthedRequest) {
     return this.harvest.getHarvestHistory(requireUserId(req));
   }
 
   @Get('btc/harvest/settings')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getHarvestSettings(@Req() req: AuthedRequest) {
     return this.harvest.getSettings(requireUserId(req));
   }
 
   @Patch('btc/harvest/settings')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   patchHarvestSettings(
     @Req() req: AuthedRequest,
     @Body() body: PatchLunoBtcHarvestSettingsDto,
@@ -286,55 +287,55 @@ export class LunoController {
   }
 
   @Post('btc/harvest/recalculate')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   recalculateHarvest(@Req() req: AuthedRequest) {
     return this.harvest.recalculateCurrentHarvest(requireUserId(req));
   }
 
   @Get('btc/market-context')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getMarketContext(@Req() req: AuthedRequest) {
     return this.market.getMarketContext(requireUserId(req));
   }
 
   @Get('btc/decision/final')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getFinalDecision(@Req() req: AuthedRequest) {
     return this.externalRisk.getFinalDecision(requireUserId(req));
   }
 
   @Get('btc/external-risk')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getExternalRisk() {
     return this.externalRisk.getExternalRisk();
   }
 
   @Get('btc/external-risk/events')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   getExternalRiskEvents() {
     return this.externalRisk.getExternalRiskEvents();
   }
 
   @Post('btc/external-risk/sync')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   syncExternalRisk() {
     return this.externalRisk.syncExternalRisk();
   }
 
   @Post('btc/external-risk/recalculate')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   recalculateExternalRisk() {
     return this.externalRisk.recalculateExternalRisk();
   }
 
   @Post('btc/market-context/recalculate')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   recalculateMarketContext() {
     return this.market.calculateBtcMarketSnapshot();
   }
 
   @Post('btc/market-data/sync')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), LunoOwnerGuard)
   syncMarketData() {
     return this.market.syncBtcMarketData();
   }

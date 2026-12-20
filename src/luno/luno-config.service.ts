@@ -74,6 +74,13 @@ export class LunoConfigService implements OnModuleInit {
     );
   }
 
+  /** App user allowed to read the single Luno account. Unset denies access. */
+  get portfolioOwnerUserId(): string | null {
+    return (
+      this.config.get<string>('LUNO_ACCOUNT_OWNER_USER_ID')?.trim() || null
+    );
+  }
+
   basicAuthHeader(): string {
     if (!this.apiKeyId || !this.apiKeySecret) {
       throw new Error('Luno credentials are not configured.');
