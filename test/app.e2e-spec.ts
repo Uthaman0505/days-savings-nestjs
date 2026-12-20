@@ -6,8 +6,7 @@ import { AppModule } from './../src/app.module';
 
 const hasDb = !!(process.env.DATABASE_URL || process.env.DB_DEVELOPMENT_URL);
 const hasJwt = !!process.env.JWT_SECRET;
-const hasRefreshJwt = !!process.env.JWT_REFRESH_SECRET;
-const canRunE2e = hasDb && hasJwt && hasRefreshJwt;
+const canRunE2e = hasDb && hasJwt;
 
 (canRunE2e ? describe : describe.skip)('App (e2e)', () => {
   let app: INestApplication<App>;
@@ -39,7 +38,7 @@ const canRunE2e = hasDb && hasJwt && hasRefreshJwt;
       .expect(200)
       .expect((res) => {
         const body = res.body as { data?: { hello?: string } };
-        expect(body.data?.hello).toBe('Hello World!');
+        expect(body.data?.hello).toBe('This is graphql backend server!');
       });
   });
 
@@ -78,7 +77,7 @@ const canRunE2e = hasDb && hasJwt && hasRefreshJwt;
         };
         expect(body.errors).toBeUndefined();
         expect(body.data?.RegisterUser?.accessToken).toBeDefined();
-        expect(body.data?.RegisterUser?.refreshToken).toBeDefined();
+        expect(body.data?.RegisterUser?.refreshToken).toBe('');
         expect(body.data?.RegisterUser?.user?.email).toBe(email.toLowerCase());
       });
   });
